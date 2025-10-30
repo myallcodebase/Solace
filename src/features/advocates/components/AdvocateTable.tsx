@@ -10,9 +10,7 @@ import {
   TableCell,
   TableCaption,
 } from "../../../components/ui/Table";
-import { Badge } from "../../../components/ui/Badge";
-import { formatPhone } from "../../../lib/format";
-import { SpecialtiesList } from "./SpecialtiesList";
+import { AdvocateRow } from "./AdvocateRow";
 import { Skeleton } from "../../../components/ui/Skeleton";
 
 type Props = {
@@ -94,31 +92,7 @@ export function AdvocateTable({ advocates, isLoading, onClearSearch }: Props) {
             const baseKey =
               advocate.id ??
               `${advocate.firstName}-${advocate.lastName}-${advocate.phoneNumber}`;
-            return (
-              <TableRow key={baseKey} className="hover:bg-slate-50">
-                <TableCell className="text-slate-700">
-                  {advocate.firstName}
-                </TableCell>
-                <TableCell className="text-slate-700">
-                  {advocate.lastName}
-                </TableCell>
-                <TableCell className="text-slate-700">
-                  {advocate.city}
-                </TableCell>
-                <TableCell className="text-slate-700">
-                  {advocate.degree}
-                </TableCell>
-                <TableCell className="text-slate-700">
-                  <SpecialtiesList items={advocate.specialties} itemKeyPrefix={String(baseKey)} />
-                </TableCell>
-                <TableCell className="text-slate-700">
-                  {advocate.yearsOfExperience}
-                </TableCell>
-                <TableCell className="text-slate-700">
-                  {formatPhone(advocate.phoneNumber)}
-                </TableCell>
-              </TableRow>
-            );
+            return <AdvocateRow key={baseKey} advocate={advocate} />;
           })}
       </TableBody>
     </Table>
