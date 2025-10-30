@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
 import type { Advocate } from "../features/advocates/types";
 import { AdvocateTable } from "../features/advocates/components/AdvocateTable";
 import { AdvocateSearch } from "../features/advocates/components/AdvocateSearch";
@@ -33,7 +33,7 @@ export default function Home() {
   const { data, isLoading, isError, error, refetch } = useAdvocatesQuery();
 
   const filtered = useMemo(
-    () => filterAdvocates((data as Advocate[]) || [], searchTerm),
+    () => filterAdvocates(data ?? [], searchTerm),
     [data, searchTerm]
   );
   const total = filtered.length;
@@ -41,6 +41,11 @@ export default function Home() {
     const start = (page - 1) * pageSize;
     return filtered.slice(start, start + pageSize);
   }, [filtered, page, pageSize]);
+
+  // Reset to page 1 on search term changes (prevents empty pages)
+  useEffect(() => {
+    setPage(1);
+  }, [searchTerm]);
 
   const onReset = () => {
     setSearchTerm("");
@@ -67,7 +72,7 @@ export default function Home() {
         <div className="mt-4">
           <Alert
             variant="error"
-            message={(error as Error)?.message || "Failed to load advocates."}
+            message={error instanceof Error ? error.message : "Failed to load advocates."}
             actionLabel="Retry"
             onAction={() => refetch()}
           />
