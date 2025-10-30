@@ -5,8 +5,10 @@ import { sql, ilike, or } from "drizzle-orm";
 
 export async function GET(req: Request) {
   const url = new URL(req.url);
+  // q: free-text filter across several columns; page/pageSize: pagination controls
   const q = (url.searchParams.get("q") || "").trim();
   const page = Math.max(1, Number(url.searchParams.get("page") || 1));
+  // page size is limited to 100 to prevent abuse and performance issues.
   const pageSize = Math.min(
     100,
     Math.max(1, Number(url.searchParams.get("pageSize") || 10))
@@ -16,6 +18,8 @@ export async function GET(req: Request) {
   const hasDb = !!process.env.DATABASE_URL;
 
   if (hasDb) {
+    // Build a WHERE clause that OR's relevant text fields using case-insensitive matching.
+    // Note: specialties are stored in jsonb `payload`, so we use a text cast for substring search.
     const where = q
       ? or(
           ilike(advocates.firstName, `%${q}%`),
@@ -27,6 +31,7 @@ export async function GET(req: Request) {
         )
       : undefined;
 
+    // Count is performed separately to return accurate pagination metadata.
     let count: number;
     if (where) {
       const res = await db
@@ -41,6 +46,7 @@ export async function GET(req: Request) {
       count = res[0]?.count ?? 0;
     }
 
+    // Page the results using limit/offset.
     let rows;
     if (where) {
       rows = await db
@@ -61,12 +67,14 @@ export async function GET(req: Request) {
   }
 
   // Fallback: filter seed data in-memory
+  // This keeps local/dev usable without a DB while preserving the API contract.
   const list = advocateData.map((a) => ({
     ...a,
     phoneNumber: String(a.phoneNumber ?? ""),
   }));
   const filtered = q
     ? list.filter((a) => {
+        // Simple substring match across several fields including specialties
         const fields = [
           a.firstName,
           a.lastName,

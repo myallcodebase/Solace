@@ -30,6 +30,7 @@ export default function Home() {
   const [searchTerm, setSearchTerm] = useState("");
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
+  // Delegate filtering & pagination to the server via query params
   const { data, isLoading, isError, error, refetch } = useAdvocatesQuery({
     q: searchTerm,
     page,
@@ -49,6 +50,7 @@ export default function Home() {
     setPage(1);
   };
   const onPageChange = (p: number) => setPage(p);
+  // Changing page size resets to the first page to stay within range
   const onPageSizeChange = (size: number) => {
     setPageSize(size);
     setPage(1);
