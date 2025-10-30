@@ -1,20 +1,15 @@
 import { drizzle } from "drizzle-orm/postgres-js";
 import postgres from "postgres";
 
-const setup = () => {
-  if (!process.env.DATABASE_URL) {
-    console.error("DATABASE_URL is not set");
-    return {
-      select: () => ({
-        from: () => [],
-      }),
-    };
-  }
+let db: ReturnType<typeof drizzle>;
 
-  // for query purposes
+if (process.env.DATABASE_URL) {
   const queryClient = postgres(process.env.DATABASE_URL);
-  const db = drizzle(queryClient);
-  return db;
-};
+  db = drizzle(queryClient);
+} else {
+  // Fallback type-only stub to satisfy typing when DATABASE_URL is not set.
+  // Runtime calls to DB will fail if attempted without a real connection.
+  db = {} as unknown as ReturnType<typeof drizzle>;
+}
 
-export default setup();
+export default db;
