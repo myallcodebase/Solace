@@ -1,8 +1,17 @@
 "use client";
 
 import type { Advocate } from "../types";
-import { Table, TableHead, TableBody, TableRow, TableHeaderCell, TableCell, TableCaption } from "../../../components/ui/Table";
+import {
+  Table,
+  TableHead,
+  TableBody,
+  TableRow,
+  TableHeaderCell,
+  TableCell,
+  TableCaption,
+} from "../../../components/ui/Table";
 import { Badge } from "../../../components/ui/Badge";
+import { formatPhone } from "../../../lib/format";
 import { Skeleton } from "../../../components/ui/Skeleton";
 
 type Props = {
@@ -30,22 +39,41 @@ export function AdvocateTable({ advocates, isLoading, onClearSearch }: Props) {
         {isLoading &&
           Array.from({ length: 6 }).map((_, i) => (
             <TableRow key={`skeleton-${i}`} className="animate-pulse">
-              <TableCell><Skeleton className="h-4 w-24" /></TableCell>
-              <TableCell><Skeleton className="h-4 w-28" /></TableCell>
-              <TableCell><Skeleton className="h-4 w-20" /></TableCell>
-              <TableCell><Skeleton className="h-4 w-24" /></TableCell>
-              <TableCell><Skeleton className="h-4 w-32" /></TableCell>
-              <TableCell><Skeleton className="h-4 w-10" /></TableCell>
-              <TableCell><Skeleton className="h-4 w-28" /></TableCell>
+              <TableCell>
+                <Skeleton className="h-4 w-24" />
+              </TableCell>
+              <TableCell>
+                <Skeleton className="h-4 w-28" />
+              </TableCell>
+              <TableCell>
+                <Skeleton className="h-4 w-20" />
+              </TableCell>
+              <TableCell>
+                <Skeleton className="h-4 w-24" />
+              </TableCell>
+              <TableCell>
+                <Skeleton className="h-4 w-32" />
+              </TableCell>
+              <TableCell>
+                <Skeleton className="h-4 w-10" />
+              </TableCell>
+              <TableCell>
+                <Skeleton className="h-4 w-28" />
+              </TableCell>
             </TableRow>
           ))}
 
         {!isLoading && advocates.length === 0 && (
           <TableRow>
-            <TableCell colSpan={7} className="px-4 py-10 text-center text-sm text-slate-600">
+            <TableCell
+              colSpan={7}
+              className="px-4 py-10 text-center text-sm text-slate-600"
+            >
               <div className="mx-auto max-w-md">
                 <p className="font-medium">No matches</p>
-                <p className="mt-1 text-slate-500">Try a different search term or reset the search.</p>
+                <p className="mt-1 text-slate-500">
+                  Try a different search term or reset the search.
+                </p>
                 {onClearSearch ? (
                   <button
                     type="button"
@@ -67,10 +95,18 @@ export function AdvocateTable({ advocates, isLoading, onClearSearch }: Props) {
               `${advocate.firstName}-${advocate.lastName}-${advocate.phoneNumber}`;
             return (
               <TableRow key={baseKey} className="hover:bg-slate-50">
-                <TableCell className="text-slate-700">{advocate.firstName}</TableCell>
-                <TableCell className="text-slate-700">{advocate.lastName}</TableCell>
-                <TableCell className="text-slate-700">{advocate.city}</TableCell>
-                <TableCell className="text-slate-700">{advocate.degree}</TableCell>
+                <TableCell className="text-slate-700">
+                  {advocate.firstName}
+                </TableCell>
+                <TableCell className="text-slate-700">
+                  {advocate.lastName}
+                </TableCell>
+                <TableCell className="text-slate-700">
+                  {advocate.city}
+                </TableCell>
+                <TableCell className="text-slate-700">
+                  {advocate.degree}
+                </TableCell>
                 <TableCell className="text-slate-700">
                   <ul className="flex flex-wrap gap-1">
                     {advocate.specialties.map((s, i) => (
@@ -80,8 +116,12 @@ export function AdvocateTable({ advocates, isLoading, onClearSearch }: Props) {
                     ))}
                   </ul>
                 </TableCell>
-                <TableCell className="text-slate-700">{advocate.yearsOfExperience}</TableCell>
-                <TableCell className="text-slate-700">{advocate.phoneNumber}</TableCell>
+                <TableCell className="text-slate-700">
+                  {advocate.yearsOfExperience}
+                </TableCell>
+                <TableCell className="text-slate-700">
+                  {formatPhone(advocate.phoneNumber)}
+                </TableCell>
               </TableRow>
             );
           })}
