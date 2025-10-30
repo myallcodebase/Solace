@@ -1,6 +1,9 @@
 "use client";
 
 import type { Advocate } from "../types";
+import { Table, TableHead, TableBody, TableRow, TableHeaderCell, TableCell, TableCaption } from "../../../components/ui/Table";
+import { Badge } from "../../../components/ui/Badge";
+import { Skeleton } from "../../../components/ui/Skeleton";
 
 type Props = {
   advocates: Advocate[];
@@ -10,93 +13,39 @@ type Props = {
 
 export function AdvocateTable({ advocates, isLoading, onClearSearch }: Props) {
   return (
-    <table className="min-w-full divide-y divide-slate-200 text-sm">
-      <caption className="sr-only">Solace advocates directory</caption>
-      <thead className="bg-slate-50">
-        <tr>
-          <th
-            scope="col"
-            className="px-4 py-3 text-left font-semibold text-slate-700"
-          >
-            First Name
-          </th>
-          <th
-            scope="col"
-            className="px-4 py-3 text-left font-semibold text-slate-700"
-          >
-            Last Name
-          </th>
-          <th
-            scope="col"
-            className="px-4 py-3 text-left font-semibold text-slate-700"
-          >
-            City
-          </th>
-          <th
-            scope="col"
-            className="px-4 py-3 text-left font-semibold text-slate-700"
-          >
-            Degree
-          </th>
-          <th
-            scope="col"
-            className="px-4 py-3 text-left font-semibold text-slate-700"
-          >
-            Specialties
-          </th>
-          <th
-            scope="col"
-            className="px-4 py-3 text-left font-semibold text-slate-700"
-          >
-            Years of Experience
-          </th>
-          <th
-            scope="col"
-            className="px-4 py-3 text-left font-semibold text-slate-700"
-          >
-            Phone Number
-          </th>
-        </tr>
-      </thead>
-      <tbody className="divide-y divide-slate-200">
+    <Table>
+      <TableCaption>Solace advocates directory</TableCaption>
+      <TableHead>
+        <TableRow>
+          <TableHeaderCell>First Name</TableHeaderCell>
+          <TableHeaderCell>Last Name</TableHeaderCell>
+          <TableHeaderCell>City</TableHeaderCell>
+          <TableHeaderCell>Degree</TableHeaderCell>
+          <TableHeaderCell>Specialties</TableHeaderCell>
+          <TableHeaderCell>Years of Experience</TableHeaderCell>
+          <TableHeaderCell>Phone Number</TableHeaderCell>
+        </TableRow>
+      </TableHead>
+      <TableBody>
         {isLoading &&
           Array.from({ length: 6 }).map((_, i) => (
-            <tr key={`skeleton-${i}`} className="animate-pulse">
-              <td className="px-4 py-3">
-                <div className="h-4 w-24 rounded bg-slate-200" />
-              </td>
-              <td className="px-4 py-3">
-                <div className="h-4 w-28 rounded bg-slate-200" />
-              </td>
-              <td className="px-4 py-3">
-                <div className="h-4 w-20 rounded bg-slate-200" />
-              </td>
-              <td className="px-4 py-3">
-                <div className="h-4 w-24 rounded bg-slate-200" />
-              </td>
-              <td className="px-4 py-3">
-                <div className="h-4 w-32 rounded bg-slate-200" />
-              </td>
-              <td className="px-4 py-3">
-                <div className="h-4 w-10 rounded bg-slate-200" />
-              </td>
-              <td className="px-4 py-3">
-                <div className="h-4 w-28 rounded bg-slate-200" />
-              </td>
-            </tr>
+            <TableRow key={`skeleton-${i}`} className="animate-pulse">
+              <TableCell><Skeleton className="h-4 w-24" /></TableCell>
+              <TableCell><Skeleton className="h-4 w-28" /></TableCell>
+              <TableCell><Skeleton className="h-4 w-20" /></TableCell>
+              <TableCell><Skeleton className="h-4 w-24" /></TableCell>
+              <TableCell><Skeleton className="h-4 w-32" /></TableCell>
+              <TableCell><Skeleton className="h-4 w-10" /></TableCell>
+              <TableCell><Skeleton className="h-4 w-28" /></TableCell>
+            </TableRow>
           ))}
 
         {!isLoading && advocates.length === 0 && (
-          <tr>
-            <td
-              colSpan={7}
-              className="px-4 py-10 text-center text-sm text-slate-600"
-            >
+          <TableRow>
+            <TableCell colSpan={7} className="px-4 py-10 text-center text-sm text-slate-600">
               <div className="mx-auto max-w-md">
                 <p className="font-medium">No matches</p>
-                <p className="mt-1 text-slate-500">
-                  Try a different search term or reset the search.
-                </p>
+                <p className="mt-1 text-slate-500">Try a different search term or reset the search.</p>
                 {onClearSearch ? (
                   <button
                     type="button"
@@ -107,8 +56,8 @@ export function AdvocateTable({ advocates, isLoading, onClearSearch }: Props) {
                   </button>
                 ) : null}
               </div>
-            </td>
-          </tr>
+            </TableCell>
+          </TableRow>
         )}
 
         {!isLoading &&
@@ -117,37 +66,26 @@ export function AdvocateTable({ advocates, isLoading, onClearSearch }: Props) {
               advocate.id ??
               `${advocate.firstName}-${advocate.lastName}-${advocate.phoneNumber}`;
             return (
-              <tr key={baseKey} className="hover:bg-slate-50">
-                <td className="px-4 py-3 text-slate-700">
-                  {advocate.firstName}
-                </td>
-                <td className="px-4 py-3 text-slate-700">
-                  {advocate.lastName}
-                </td>
-                <td className="px-4 py-3 text-slate-700">{advocate.city}</td>
-                <td className="px-4 py-3 text-slate-700">{advocate.degree}</td>
-                <td className="px-4 py-3 text-slate-700">
+              <TableRow key={baseKey} className="hover:bg-slate-50">
+                <TableCell className="text-slate-700">{advocate.firstName}</TableCell>
+                <TableCell className="text-slate-700">{advocate.lastName}</TableCell>
+                <TableCell className="text-slate-700">{advocate.city}</TableCell>
+                <TableCell className="text-slate-700">{advocate.degree}</TableCell>
+                <TableCell className="text-slate-700">
                   <ul className="flex flex-wrap gap-1">
                     {advocate.specialties.map((s, i) => (
-                      <li
-                        key={`${baseKey}-${s}-${i}`}
-                        className="inline-flex items-center rounded-full bg-slate-100 px-2 py-0.5 text-xs font-medium text-slate-700"
-                      >
-                        {s}
+                      <li key={`${baseKey}-${s}-${i}`}>
+                        <Badge variant="sky">{s}</Badge>
                       </li>
                     ))}
                   </ul>
-                </td>
-                <td className="px-4 py-3 text-slate-700">
-                  {advocate.yearsOfExperience}
-                </td>
-                <td className="px-4 py-3 text-slate-700">
-                  {advocate.phoneNumber}
-                </td>
-              </tr>
+                </TableCell>
+                <TableCell className="text-slate-700">{advocate.yearsOfExperience}</TableCell>
+                <TableCell className="text-slate-700">{advocate.phoneNumber}</TableCell>
+              </TableRow>
             );
           })}
-      </tbody>
-    </table>
+      </TableBody>
+    </Table>
   );
 }
