@@ -5,6 +5,8 @@ import type { Advocate } from "../features/advocates/types";
 import { AdvocateTable } from "../features/advocates/components/AdvocateTable";
 import { AdvocateSearch } from "../features/advocates/components/AdvocateSearch";
 import { Alert } from "../components/ui/Alert";
+import { Pagination } from "../components/ui/Pagination";
+import { Select } from "../components/ui/Select";
 import { useAdvocatesQuery } from "../features/advocates/queries";
 
 function filterAdvocates(list: Advocate[], term: string): Advocate[] {
@@ -26,14 +28,29 @@ function filterAdvocates(list: Advocate[], term: string): Advocate[] {
 
 export default function Home() {
   const [searchTerm, setSearchTerm] = useState("");
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
   const { data, isLoading, isError, error, refetch } = useAdvocatesQuery();
 
   const filtered = useMemo(
     () => filterAdvocates((data as Advocate[]) || [], searchTerm),
     [data, searchTerm]
   );
+  const total = filtered.length;
+  const paged = useMemo(() => {
+    const start = (page - 1) * pageSize;
+    return filtered.slice(start, start + pageSize);
+  }, [filtered, page, pageSize]);
 
-  const onReset = () => setSearchTerm("");
+  const onReset = () => {
+    setSearchTerm("");
+    setPage(1);
+  };
+  const onPageChange = (p: number) => setPage(p);
+  const onPageSizeChange = (size: number) => {
+    setPageSize(size);
+    setPage(1);
+  };
 
   return (
     <div>
@@ -62,14 +79,50 @@ export default function Home() {
         onChange={setSearchTerm}
         onReset={onReset}
         isLoading={isLoading}
-        resultCount={filtered.length}
+        resultCount={total}
       />
 
-      <div className="mt-6 overflow-x-auto rounded-lg border border-slate-200 shadow-sm">
+      <div className="mt-6 flex flex-col items-stretch justify-between gap-3 sm:flex-row sm:items-center">
+        <div className="flex items-center gap-2 text-sm text-slate-600">
+          <label htmlFor="page-size" className="text-xs">
+            Rows per page
+          </label>
+          <Select
+            id="page-size"
+            value={String(pageSize)}
+            onChange={(e) => onPageSizeChange(Number(e.target.value))}
+          >
+            {[5, 10, 20, 50].map((n) => (
+              <option key={n} value={n}>
+                {n}
+              </option>
+            ))}
+          </Select>
+        </div>
+        <Pagination
+          page={page}
+          pageSize={pageSize}
+          total={total}
+          onPageChange={onPageChange}
+          disabled={isLoading}
+        />
+      </div>
+
+      <div className="mt-3 overflow-x-auto rounded-lg border border-slate-200 shadow-sm">
         <AdvocateTable
-          advocates={filtered}
+          advocates={paged}
           isLoading={isLoading}
           onClearSearch={onReset}
+        />
+      </div>
+
+      <div className="mt-4 flex items-center justify-end">
+        <Pagination
+          page={page}
+          pageSize={pageSize}
+          total={total}
+          onPageChange={onPageChange}
+          disabled={isLoading}
         />
       </div>
     </div>
