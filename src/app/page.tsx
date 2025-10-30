@@ -30,17 +30,14 @@ export default function Home() {
   const [searchTerm, setSearchTerm] = useState("");
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
-  const { data, isLoading, isError, error, refetch } = useAdvocatesQuery();
+  const { data, isLoading, isError, error, refetch } = useAdvocatesQuery({
+    q: searchTerm,
+    page,
+    pageSize,
+  });
 
-  const filtered = useMemo(
-    () => filterAdvocates(data ?? [], searchTerm),
-    [data, searchTerm]
-  );
-  const total = filtered.length;
-  const paged = useMemo(() => {
-    const start = (page - 1) * pageSize;
-    return filtered.slice(start, start + pageSize);
-  }, [filtered, page, pageSize]);
+  const total = data?.total ?? 0;
+  const paged = data?.data ?? [];
 
   // Reset to page 1 on search term changes (prevents empty pages)
   useEffect(() => {
@@ -72,7 +69,11 @@ export default function Home() {
         <div className="mt-4">
           <Alert
             variant="error"
-            message={error instanceof Error ? error.message : "Failed to load advocates."}
+            message={
+              error instanceof Error
+                ? error.message
+                : "Failed to load advocates."
+            }
             actionLabel="Retry"
             onAction={() => refetch()}
           />
@@ -115,7 +116,7 @@ export default function Home() {
 
       <div className="mt-3 overflow-x-auto rounded-lg border border-slate-200 shadow-sm">
         <AdvocateTable
-          advocates={paged}
+          advocates={paged as Advocate[]}
           isLoading={isLoading}
           onClearSearch={onReset}
         />
