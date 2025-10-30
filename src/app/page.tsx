@@ -1,91 +1,138 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useMemo, useState, useEffect } from "react";
+import type { Advocate } from "../features/advocates/types";
+import { AdvocateTable } from "../features/advocates/components/AdvocateTable";
+import { AdvocateSearch } from "../features/advocates/components/AdvocateSearch";
+import { Alert } from "../components/ui/Alert";
+import { Pagination } from "../components/ui/Pagination";
+import { Select } from "../components/ui/Select";
+import { useAdvocatesQuery } from "../features/advocates/queries";
+
+function filterAdvocates(list: Advocate[], term: string): Advocate[] {
+  const q = term.trim().toLowerCase();
+  if (!q) return list;
+  return list.filter((a) => {
+    const candidates: string[] = [
+      a.firstName,
+      a.lastName,
+      a.city,
+      a.degree,
+      String(a.yearsOfExperience),
+      String(a.phoneNumber),
+      ...a.specialties,
+    ];
+    return candidates.some((c) => c.toLowerCase().includes(q));
+  });
+}
 
 export default function Home() {
-  const [advocates, setAdvocates] = useState([]);
-  const [filteredAdvocates, setFilteredAdvocates] = useState([]);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+  // Delegate filtering & pagination to the server via query params
+  const { data, isLoading, isError, error, refetch } = useAdvocatesQuery({
+    q: searchTerm,
+    page,
+    pageSize,
+  });
 
+  const total = data?.total ?? 0;
+  const paged = data?.data ?? [];
+
+  // Reset to page 1 on search term changes (prevents empty pages)
   useEffect(() => {
-    console.log("fetching advocates...");
-    fetch("/api/advocates").then((response) => {
-      response.json().then((jsonResponse) => {
-        setAdvocates(jsonResponse.data);
-        setFilteredAdvocates(jsonResponse.data);
-      });
-    });
-  }, []);
+    setPage(1);
+  }, [searchTerm]);
 
-  const onChange = (e) => {
-    const searchTerm = e.target.value;
-
-    document.getElementById("search-term").innerHTML = searchTerm;
-
-    console.log("filtering advocates...");
-    const filteredAdvocates = advocates.filter((advocate) => {
-      return (
-        advocate.firstName.includes(searchTerm) ||
-        advocate.lastName.includes(searchTerm) ||
-        advocate.city.includes(searchTerm) ||
-        advocate.degree.includes(searchTerm) ||
-        advocate.specialties.includes(searchTerm) ||
-        advocate.yearsOfExperience.includes(searchTerm)
-      );
-    });
-
-    setFilteredAdvocates(filteredAdvocates);
+  const onReset = () => {
+    setSearchTerm("");
+    setPage(1);
   };
-
-  const onClick = () => {
-    console.log(advocates);
-    setFilteredAdvocates(advocates);
+  const onPageChange = (p: number) => setPage(p);
+  // Changing page size resets to the first page to stay within range
+  const onPageSizeChange = (size: number) => {
+    setPageSize(size);
+    setPage(1);
   };
 
   return (
-    <main style={{ margin: "24px" }}>
-      <h1>Solace Advocates</h1>
-      <br />
-      <br />
-      <div>
-        <p>Search</p>
-        <p>
-          Searching for: <span id="search-term"></span>
+    <div>
+      <div className="flex flex-col gap-2">
+        <h1 className="text-2xl font-bold tracking-tight text-slate-800">
+          Solace Advocates
+        </h1>
+        <p className="text-sm text-slate-600">
+          Search and filter our directory of advocates.
         </p>
-        <input style={{ border: "1px solid black" }} onChange={onChange} />
-        <button onClick={onClick}>Reset Search</button>
       </div>
-      <br />
-      <br />
-      <table>
-        <thead>
-          <th>First Name</th>
-          <th>Last Name</th>
-          <th>City</th>
-          <th>Degree</th>
-          <th>Specialties</th>
-          <th>Years of Experience</th>
-          <th>Phone Number</th>
-        </thead>
-        <tbody>
-          {filteredAdvocates.map((advocate) => {
-            return (
-              <tr>
-                <td>{advocate.firstName}</td>
-                <td>{advocate.lastName}</td>
-                <td>{advocate.city}</td>
-                <td>{advocate.degree}</td>
-                <td>
-                  {advocate.specialties.map((s) => (
-                    <div>{s}</div>
-                  ))}
-                </td>
-                <td>{advocate.yearsOfExperience}</td>
-                <td>{advocate.phoneNumber}</td>
-              </tr>
-            );
-          })}
-        </tbody>
-      </table>
-    </main>
+
+      {isError ? (
+        <div className="mt-4">
+          <Alert
+            variant="error"
+            message={
+              error instanceof Error
+                ? error.message
+                : "Failed to load advocates."
+            }
+            actionLabel="Retry"
+            onAction={() => refetch()}
+          />
+        </div>
+      ) : null}
+
+      <AdvocateSearch
+        value={searchTerm}
+        onChange={setSearchTerm}
+        onReset={onReset}
+        isLoading={isLoading}
+        resultCount={total}
+      />
+
+      <div className="mt-6 flex flex-col items-stretch justify-between gap-3 sm:flex-row sm:items-center">
+        <div className="flex items-center gap-2 text-sm text-slate-600">
+          <label htmlFor="page-size" className="text-xs">
+            Rows per page
+          </label>
+          <Select
+            id="page-size"
+            value={String(pageSize)}
+            onChange={(e) => onPageSizeChange(Number(e.target.value))}
+          >
+            {[5, 10, 20, 50].map((n) => (
+              <option key={n} value={n}>
+                {n}
+              </option>
+            ))}
+          </Select>
+        </div>
+        <Pagination
+          page={page}
+          pageSize={pageSize}
+          total={total}
+          onPageChange={onPageChange}
+          disabled={isLoading}
+        />
+      </div>
+
+      <div className="mt-3 overflow-x-auto rounded-lg border border-slate-200 shadow-sm">
+        <AdvocateTable
+          advocates={paged as Advocate[]}
+          isLoading={isLoading}
+          onClearSearch={onReset}
+        />
+      </div>
+
+      <div className="mt-4 flex items-center justify-end">
+        <Pagination
+          page={page}
+          pageSize={pageSize}
+          total={total}
+          onPageChange={onPageChange}
+          disabled={isLoading}
+        />
+      </div>
+    </div>
   );
 }

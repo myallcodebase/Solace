@@ -1,0 +1,78 @@
+"use client";
+
+import type { Advocate } from "../types";
+import {
+  Table,
+  TableHead,
+  TableBody,
+  TableRow,
+  TableHeaderCell,
+  TableCell,
+  TableCaption,
+} from "../../../components/ui/Table";
+import { AdvocateRow } from "./AdvocateRow";
+import { TableSkeletonRows } from "../../../components/ui/TableSkeleton";
+import { ADVOCATE_TABLE_SKELETON_WIDTHS } from "../../../assets/table";
+
+type Props = {
+  advocates: Advocate[];
+  isLoading?: boolean;
+  onClearSearch?: () => void;
+};
+
+export function AdvocateTable({ advocates, isLoading, onClearSearch }: Props) {
+  return (
+    <Table>
+      <TableCaption>Solace advocates directory</TableCaption>
+      <TableHead>
+        <TableRow>
+          <TableHeaderCell>First Name</TableHeaderCell>
+          <TableHeaderCell>Last Name</TableHeaderCell>
+          <TableHeaderCell>City</TableHeaderCell>
+          <TableHeaderCell>Degree</TableHeaderCell>
+          <TableHeaderCell>Specialties</TableHeaderCell>
+          <TableHeaderCell>Years of Experience</TableHeaderCell>
+          <TableHeaderCell>Phone Number</TableHeaderCell>
+        </TableRow>
+      </TableHead>
+      <TableBody>
+        {isLoading && (
+          <TableSkeletonRows columnWidths={ADVOCATE_TABLE_SKELETON_WIDTHS} />
+        )}
+
+        {!isLoading && advocates.length === 0 && (
+          <TableRow>
+            <TableCell
+              colSpan={7}
+              className="px-4 py-10 text-center text-sm text-slate-600"
+            >
+              <div className="mx-auto max-w-md">
+                <p className="font-medium">No matches</p>
+                <p className="mt-1 text-slate-500">
+                  Try a different search term or reset the search.
+                </p>
+                {onClearSearch ? (
+                  <button
+                    type="button"
+                    onClick={onClearSearch}
+                    className="mt-4 inline-flex items-center rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                  >
+                    Clear search
+                  </button>
+                ) : null}
+              </div>
+            </TableCell>
+          </TableRow>
+        )}
+
+        {!isLoading &&
+          advocates.map((advocate) => {
+            const baseKey =
+              advocate.id ??
+              `${advocate.firstName}-${advocate.lastName}-${advocate.phoneNumber}`;
+            return <AdvocateRow key={baseKey} advocate={advocate} />;
+          })}
+      </TableBody>
+    </Table>
+  );
+}
