@@ -1,5 +1,8 @@
 "use client";
 
+import { Input } from "../../../components/ui/Input";
+import { Button } from "../../../components/ui/Button";
+
 type Props = {
   value: string;
   onChange: (value: string) => void;
@@ -33,10 +36,10 @@ export function AdvocateSearch({
             clipRule="evenodd"
           />
         </svg>
-        <input
+        <Input
           id="search-input"
           placeholder="Search by name, city, degree, specialty..."
-          className="w-full rounded-md border border-slate-300 bg-white px-10 py-2 text-sm outline-none ring-1 ring-transparent placeholder:text-slate-400 focus:border-sky-500 focus:ring-sky-200"
+          className="pl-10"
           value={value}
           onChange={(e) => onChange(e.target.value)}
         />
@@ -49,13 +52,9 @@ export function AdvocateSearch({
                 (resultCount ?? 0) === 1 ? "" : "s"
               }`}
         </span>
-        <button
-          type="button"
-          onClick={onReset}
-          className="inline-flex items-center rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
-        >
+        <Button type="button" onClick={onReset} variant="outline">
           Reset Search
-        </button>
+        </Button>
       </div>
     </div>
   );
