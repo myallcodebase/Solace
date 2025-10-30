@@ -12,6 +12,7 @@ import {
 } from "../../../components/ui/Table";
 import { AdvocateRow } from "./AdvocateRow";
 import { TableSkeletonRows } from "../../../components/ui/TableSkeleton";
+import { ADVOCATE_TABLE_SKELETON_WIDTHS } from "../../../assets/table";
 
 type Props = {
   advocates: Advocate[];
@@ -35,7 +36,9 @@ export function AdvocateTable({ advocates, isLoading, onClearSearch }: Props) {
         </TableRow>
       </TableHead>
       <TableBody>
-        {isLoading && <TableSkeletonRows />}
+        {isLoading && (
+          <TableSkeletonRows columnWidths={ADVOCATE_TABLE_SKELETON_WIDTHS} />
+        )}
 
         {!isLoading && advocates.length === 0 && (
           <TableRow>

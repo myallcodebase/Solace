@@ -2,6 +2,7 @@
 
 import { Input } from "../../../components/ui/Input";
 import { Button } from "../../../components/ui/Button";
+import { SearchIcon } from "../../../assets/icons";
 
 type Props = {
   value: string;
@@ -24,18 +25,7 @@ export function AdvocateSearch({
         <label htmlFor="search-input" className="sr-only">
           Search advocates
         </label>
-        <svg
-          className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400"
-          viewBox="0 0 20 20"
-          fill="currentColor"
-          aria-hidden="true"
-        >
-          <path
-            fillRule="evenodd"
-            d="M12.9 14.32a8 8 0 111.414-1.414l3.387 3.387a1 1 0 01-1.414 1.414l-3.387-3.387zM14 8a6 6 0 11-12 0 6 6 0 0112 0z"
-            clipRule="evenodd"
-          />
-        </svg>
+        <SearchIcon className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" />
         <Input
           id="search-input"
           placeholder="Search by name, city, degree, specialty..."
