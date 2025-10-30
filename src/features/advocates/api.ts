@@ -3,8 +3,12 @@ import { urls } from "../../config/urls";
 import type { Advocate } from "./types";
 
 export async function getAdvocates(): Promise<Advocate[]> {
-  const result = await getJson<ApiResponse<Advocate[]>>(
+  const result = await getJson<ApiResponse<any[]>>(
     urls.api.advocates.list
   );
-  return result.data;
+  const normalized: Advocate[] = (result.data || []).map((a: any) => ({
+    ...a,
+    phoneNumber: String(a?.phoneNumber ?? ""),
+  }));
+  return normalized;
 }
