@@ -12,6 +12,7 @@ import {
 } from "../../../components/ui/Table";
 import { Badge } from "../../../components/ui/Badge";
 import { formatPhone } from "../../../lib/format";
+import { SpecialtiesList } from "./SpecialtiesList";
 import { Skeleton } from "../../../components/ui/Skeleton";
 
 type Props = {
@@ -108,13 +109,7 @@ export function AdvocateTable({ advocates, isLoading, onClearSearch }: Props) {
                   {advocate.degree}
                 </TableCell>
                 <TableCell className="text-slate-700">
-                  <ul className="flex flex-wrap gap-1">
-                    {advocate.specialties.map((s, i) => (
-                      <li key={`${baseKey}-${s}-${i}`}>
-                        <Badge variant="sky">{s}</Badge>
-                      </li>
-                    ))}
-                  </ul>
+                  <SpecialtiesList items={advocate.specialties} itemKeyPrefix={String(baseKey)} />
                 </TableCell>
                 <TableCell className="text-slate-700">
                   {advocate.yearsOfExperience}
