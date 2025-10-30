@@ -15,3 +15,18 @@ export async function getJson<T>(
   }
   return response.json() as Promise<T>;
 }
+
+export function withQuery(
+  url: string,
+  params: Record<string, string | number | boolean | undefined>
+) {
+  const u = new URL(
+    url,
+    typeof window !== "undefined" ? window.location.origin : "http://localhost"
+  );
+  for (const [key, value] of Object.entries(params)) {
+    if (value === undefined) continue;
+    u.searchParams.set(key, String(value));
+  }
+  return u.toString();
+}
